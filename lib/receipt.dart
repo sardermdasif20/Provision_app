@@ -57,7 +57,11 @@ Record receiptDraft(String text) {
   final totalText = total?.line ?? '';
   final currency = currencies.where(
     (code) => RegExp('\\b$code\\b', caseSensitive: false).hasMatch(totalText),
-  ).firstOrNull ?? (totalText.contains('€') ? 'EUR' : 'RON');
+  ).firstOrNull ?? (totalText.contains('€')
+          ? 'EUR'
+          : totalText.contains(r'$')
+              ? 'USD'
+              : 'RON');
 
   return {
     'title': lines.first,
