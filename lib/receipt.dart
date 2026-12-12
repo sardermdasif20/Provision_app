@@ -10,6 +10,10 @@ final _otherTotal = RegExp(
   caseSensitive: false,
 );
 final _priceText = RegExp(r'\d[\d.,\u00a0\u202f ]*');
+final _currencyOnly = RegExp(
+  r'^(?:RON|LEI|EUR|USD|€|\$)$',
+  caseSensitive: false,
+);
 final _amountOnly = RegExp(
   r'^(?:(?:RON|LEI|EUR|USD|€|\$)\s*)?\d[\d.,\s]*(?:RON|LEI|EUR|USD|€|\$)?$',
   caseSensitive: false,
@@ -38,7 +42,7 @@ Record receiptDraft(String text) {
     if (_otherTotal.hasMatch(remainder)) continue;
 
     // Some receipt printers put the amount on the line after its label.
-    final onlyCurrency = currencies.contains(remainder.toUpperCase());
+    final onlyCurrency = _currencyOnly.hasMatch(remainder);
     var value = remainder;
     if (remainder.isEmpty || onlyCurrency) {
       if (index + 1 >= lines.length || !_amountOnly.hasMatch(lines[index + 1])) {

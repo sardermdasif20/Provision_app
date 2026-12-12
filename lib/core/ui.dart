@@ -1257,43 +1257,51 @@ class _FieldsDialogState extends State<_FieldsDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    scrollable: true,
-    title: Text(widget.title),
-    content: SizedBox(
-      width: 530,
-      child: Form(
-        key: form,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: LayoutBuilder(
-          builder: (context, space) {
-            final split = space.maxWidth >= 450 &&
-                MediaQuery.textScalerOf(context).scale(14) < 20 &&
-                widget.fields.length > 3;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, space) {
+      const insetPadding = EdgeInsets.symmetric(horizontal: 40, vertical: 24);
+      const contentPadding = EdgeInsets.fromLTRB(24, 16, 24, 24);
+      const spacing = 12.0;
+      final available = space.maxWidth - insetPadding.horizontal -
+          contentPadding.horizontal - MediaQuery.viewInsetsOf(context).horizontal;
+      final width = available.clamp(0.0, 530.0).toDouble();
+      final split = width >= 450 &&
+          MediaQuery.textScalerOf(context).scale(14) < 20 &&
+          widget.fields.length > 3;
+      return AlertDialog(
+        insetPadding: insetPadding,
+        contentPadding: contentPadding,
+        scrollable: true,
+        title: Text(widget.title),
+        content: SizedBox(
+          width: width,
+          child: Form(
+            key: form,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
               children: [
                 for (final (index, field) in widget.fields.indexed)
                   SizedBox(
                     width: split && index > 0 && field.lines == 1
-                        ? (space.maxWidth - 12) / 2
-                        : space.maxWidth,
+                        ? (width - spacing) / 2
+                        : width,
                     child: input(field),
                   ),
               ],
-            );
-          },
+            ),
+          ),
         ),
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(onPressed: save, child: const Text('Save')),
-    ],
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(onPressed: save, child: const Text('Save')),
+        ],
+      );
+    },
   );
 }
 
@@ -1636,11 +1644,15 @@ class _TrendState extends State<Trend> {
     final values = widget.values;
     if (values.isEmpty) return const Text('No observations available.');
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final reading = widget.formatValue?.call(values[index]) ??
-        '${values[index].toStringAsFixed(1)}${widget.suffix}';
-    final point = widget.pointLabels.length == values.length
-        ? widget.pointLabels[index]
-        : 'Observation ${index + 1}';
+    String readingAt(int position) =>
+        widget.formatValue?.call(values[position]) ??
+        '${values[position].toStringAsFixed(1)}${widget.suffix}';
+    String pointAt(int position) => widget.pointLabels.length == values.length
+        ? widget.pointLabels[position]
+        : 'Observation ${position + 1}';
+    String valueAt(int position) => '${pointAt(position)}, ${readingAt(position)}';
+    final reading = readingAt(index);
+    final point = pointAt(index);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1657,6 +1669,8 @@ class _TrendState extends State<Trend> {
             child: Semantics(
               label: widget.label,
               value: '$point, $reading',
+              increasedValue: index < last ? valueAt(index + 1) : null,
+              decreasedValue: index > 0 ? valueAt(index - 1) : null,
               hint: 'Use left and right arrows to move between observations.',
               onIncrease: index < last ? () => step(index + 1) : null,
               onDecrease: index > 0 ? () => step(index - 1) : null,

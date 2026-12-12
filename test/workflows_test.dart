@@ -43,7 +43,7 @@ void main() {
           provisionApp(LocalData('test.ui', provisionSeed)),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Your money, in focus.'), findsOneWidget);
+        expect(find.text('MONTHLY BRIEFING'), findsOneWidget);
         for (final label in ['Ledger', 'Plans', 'Insights', 'Overview']) {
           final tab = find.text(label).first;
           await tester.tap(tab);
@@ -82,5 +82,14 @@ void main() {
     final result = receiptDraft('Market\n2026-04-04\nTotal: 195,30 RON');
     expect(result['amount'], '195.30');
     expect(result['date'], '2026-04-04');
+  });
+
+  test('receipt totals accept a currency symbol above the amount', () {
+    final euro = receiptDraft('Market\nTotal €\n195,30');
+    final dollar = receiptDraft('Market\nAmount due \$\n25.99');
+    expect(euro['amount'], '195.30');
+    expect(euro['currency'], 'EUR');
+    expect(dollar['amount'], '25.99');
+    expect(dollar['currency'], 'USD');
   });
 }

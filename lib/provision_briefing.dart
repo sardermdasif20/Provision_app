@@ -439,13 +439,16 @@ class _CashFlowPlaybackState extends State<_CashFlowPlayback>
     }
 
     final reduced = MediaQuery.disableAnimationsOf(context);
+    String dateAt(int month) => _monthTitle.format(widget.months[month]);
+    String amountAt(int month) => money(widget.amounts[month], widget.currency);
+    String valueAt(int month) => '${dateAt(month)}, ${amountAt(month)}';
     return AnimatedBuilder(
       animation: _timeline,
       builder: (context, _) {
         final progress = _timeline.value * _last;
         final month = (progress + .000001).floor().clamp(0, _last).toInt();
-        final date = _monthTitle.format(widget.months[month]);
-        final amount = money(widget.amounts[month], widget.currency);
+        final date = dateAt(month);
+        final amount = amountAt(month);
         final playing = _timeline.isAnimating;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -463,6 +466,8 @@ class _CashFlowPlaybackState extends State<_CashFlowPlayback>
                 child: Semantics(
                   label: 'Monthly cash flow timeline',
                   value: '$date, $amount',
+                  increasedValue: month < _last ? valueAt(month + 1) : null,
+                  decreasedValue: month > 0 ? valueAt(month - 1) : null,
                   hint: 'Use the arrow keys to select a month.',
                   onIncrease: month < _last ? () => _select(month + 1) : null,
                   onDecrease: month > 0 ? () => _select(month - 1) : null,

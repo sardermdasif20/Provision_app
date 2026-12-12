@@ -29,10 +29,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'QA coffee');
     await tester.pumpAndSettle();
-    final transaction = find.descendant(
-      of: find.byType(ListTile),
-      matching: find.text('QA coffee'),
-    );
+    final transaction = find.widgetWithText(InkWell, 'QA coffee');
     expect(transaction, findsOneWidget);
     await tester.tap(transaction);
     await tester.pumpAndSettle();
@@ -45,7 +42,7 @@ void main() {
           .singleWhere((r) => r['title'] == 'QA coffee')['amount'],
       '19',
     );
-    await tester.tap(find.byTooltip('Record actions'));
+    await tester.tap(find.byTooltip('Actions for QA coffee'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
